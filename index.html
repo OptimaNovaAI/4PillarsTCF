@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptimaNova AI x The Cochran Firm • Executive View v2</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --panel:#0f172a;
+    --card:#0c1428;
+    --border:#1f2a44;
+    --text:#e6eefc;
+    --muted:#9db0d1;
+    --brand:#3abff8;
+    --accent:#34d399;
+    --warn:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    color:var(--text);
+    background:linear-gradient(180deg,#0a0f20 0%, #0a1225 100%);
+  }
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:rgba(11,17,34,.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:12px;
+    padding:12px 16px;
+  }
+  .logo{display:flex;align-items:center;gap:10px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 12px rgba(58,191,248,.9)}
+  .topbar h1{font-size:16px;margin:0}
+  .spacer{flex:1}
+  .btn{
+    background:var(--brand);border:0;color:#04121f;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer
+  }
+  .btn.secondary{background:transparent;border:1px solid var(--border);color:var(--text)}
+  .btn.warn{background:var(--warn);color:#181003}
+  .container{max-width:1100px;margin:0 auto;padding:20px}
+  .stepper{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px
+  }
+  .step{
+    background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer
+  }
+  .step.active{outline:0;box-shadow:0 0 0 3px rgba(58,191,248,.35);border-color:#2563eb}
+  .step .n{width:28px;height:28px;border-radius:50%;background:#071022;border:1px solid var(--border);display:inline-grid;place-items:center;font-weight:700}
+  .step .t{font-weight:600}
+  main{display:block}
+  section.card{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 16px 0
+  }
+  h2{margin:0 0 8px}
+  .muted{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .kpi{display:grid;grid-template-columns:repeat(4, minmax(120px, 1fr));gap:12px}
+  .metric{background:#0a1832;border:1px solid var(--border);border-radius:10px;padding:12px}
+  .metric b{display:block;font-size:22px;margin-top:4px}
+  .field{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;margin:6px 0}
+  .field input[type="number"],
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="tel"]{
+    width:100%; background:#0b1224;border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);
+  }
+  .field input[type="range"]{width:100%}
+  .pill{display:inline-block;background:#091427;border:1px solid var(--border);padding:2px 8px;border-radius:999px;font-size:12px;color:var(--muted)}
+  ul.list{padding-left:18px}
+  canvas{width:100%;height:240px;background:#081229;border-radius:8px;border:1px solid var(--border)}
+  .nav-rail{
+    display:flex;justify-content:space-between;align-items:center;margin:10px 0 24px
+  }
+  .nav-rail .group{display:flex;gap:8px}
+  footer{color:var(--muted);font-size:12px;margin-top:6px}
+  dialog{background:var(--panel);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:16px;max-width:780px}
+  dialog::backdrop{background:rgba(0,0,0,.55)}
+  .callout{background:#0b1732;border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0}
+  .small{font-size:12px;color:var(--muted)}
+  @media (max-width: 980px){
+    .kpi{grid-template-columns:repeat(2,1fr)}
+    .two{grid-template-columns:1fr}
+    .step .t{display:none}
+  }
+  /* Print brief */
+  @media print{
+    .topbar, .nav-rail, .stepper{display:none}
+    body{background:#fff;color:#000}
+    .container{max-width:none;padding:0}
+    section.card{background:#fff;color:#000;border:0;border-bottom:1px solid #eee;border-radius:0;padding:10px 0;margin:0}
+    canvas{display:none}
+    .muted{color:#333}
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo"><div class="dot" aria-hidden="true"></div><h1>Executive View v2</h1></div>
+    <div class="spacer"></div>
+    <button class="btn secondary" onclick="openDialog('more')">More</button>
+    <button class="btn secondary" onclick="openDialog('contacts')">Contacts</button>
+    <button class="btn warn" onclick="window.print()">Print Brief</button>
+  </div>
+
+  <div class="container">
+    <nav class="stepper" role="tablist" aria-label="Executive steps">
+      <div class="step active" data-target="overview" role="tab" aria-selected="true" tabindex="0">
+        <div class="n">1</div><div class="t">Overview</div>
+      </div>
+      <div class="step" data-target="roi" role="tab" aria-selected="false" tabindex="-1">
+        <div class="n">2</div><div class="t">ROI</div>
+      </div>
+      <div class="step" data-target="budget" role="tab" aria-selected="false" tabindex="-1">
+        <div class="n">3</div><div class="t">Budget</div>
+      </div>
+      <div class="step" data-target="timeline" role="tab" aria-selected="false" tabindex="-1">
+        <div class="n">4</div><div class="t">Timeline</div>
+      </div>
+    </nav>
+
+    <main>
+      <section id="overview" class="card">
+        <h2>Executive Summary</h2>
+        <p>
+          Purpose driven growth for The Cochran Firm Atlanta that turns existing B roll into unlimited AI generated creative. Focus on high value truck accident cases within African American communities, supported by 24 by 7 intake, a fast content engine, and culturally intelligent messaging.
+        </p>
+        <div class="kpi">
+          <div class="metric"><div class="muted">Launch Window</div><b>12 weeks</b></div>
+          <div class="metric"><div class="muted">Investment Range</div><b>$75k to $125k</b></div>
+          <div class="metric"><div class="muted">Target ROI</div><b>7.5x to 25x</b></div>
+          <div class="metric"><div class="muted">Break even</div><b>2 to 3 truck cases</b></div>
+        </div>
+        <div class="two">
+          <div class="callout">
+            <b>Performance targets</b>
+            <ul class="list">
+              <li>250 to 300 qualified leads monthly</li>
+              <li>15 to 20 percent consult to signed conversion</li>
+              <li>Creative refresh every 2 weeks to prevent fatigue</li>
+            </ul>
+            <div class="small">Targets, ROI framing, and break even come from the 3 page proposal summary.</div>
+          </div>
+          <div class="callout">
+            <b>AI advantages</b>
+            <ul class="list">
+              <li>3 day creative turnaround</li>
+              <li>60 to 70 percent lower production costs vs traditional shoots</li>
+              <li>Unlimited variations, instant Spanish versions, dynamic personalization</li>
+            </ul>
+            <div class="small">Advantages and cost claims are drawn from the new proposal.</div>
+          </div>
+        </div>
+        <footer>Source: pages 1 to 3 of the new 3 page proposal for investment, ROI, performance targets, and AI claims. Four P's framework, compliance guardrails, and detailed brand system are from the original full deck.</footer>
+      </section>
+
+      <section id="roi" class="card" hidden>
+        <h2>ROI Model</h2>
+        <p class="muted">Two quick lenses: a truck case ROI scenario used in the proposal table, and a lead target check to sanity test funnel assumptions.</p>
+        <div class="two">
+          <div>
+            <h3>Truck case ROI scenario</h3>
+            <div class="field"><label>Signed truck cases</label><input id="truckSigned" type="number" value="15" min="0"></div>
+            <div class="field"><label>Average fee per truck case</label><input id="avgTruckFee" type="number" value="100000" step="1000" min="0"><span class="pill">USD</span></div>
+            <div class="field"><label>Campaign investment</label><input id="spend" type="number" value="100000" step="1000" min="0"><span class="pill">USD</span></div>
+            <div class="nav-rail">
+              <div class="group">
+                <button class="btn secondary" onclick="loadTruckScenario('conservative')">Conservative</button>
+                <button class="btn secondary" onclick="loadTruckScenario('target')">Target</button>
+                <button class="btn secondary" onclick="loadTruckScenario('optimistic')">Optimistic</button>
+              </div>
+              <button class="btn" onclick="calcTruckROI()">Recalculate</button>
+            </div>
+            <div class="kpi">
+              <div class="metric"><div class="muted">Revenue</div><b id="truckRevenue">$1,500,000</b></div>
+              <div class="metric"><div class="muted">Net impact</div><b id="truckNet">$1,400,000</b></div>
+              <div class="metric"><div class="muted">ROI multiple</div><b id="truckROI">15x</b></div>
+              <div class="metric"><div class="muted">Break even</div><b id="truckBreakEven">2 to 3 cases</b></div>
+            </div>
+            <canvas id="truckChart" aria-label="Truck ROI chart" role="img"></canvas>
+            <footer class="small">Scenario presets match the projection table in the new proposal.</footer>
+          </div>
+          <div>
+            <h3>Lead target check</h3>
+            <div class="field"><label>Monthly qualified leads</label><input id="leads" type="number" value="275" min="0"></div>
+            <div class="field"><label>Consult to signed rate</label><input id="consultToSigned" type="number" value="18" min="0" max="100"><span class="pill">percent</span></div>
+            <div class="nav-rail" style="justify-content:flex-end">
+              <button class="btn" onclick="calcLeadCheck()">Estimate signed per month</button>
+            </div>
+            <div class="kpi">
+              <div class="metric"><div class="muted">Expected signed cases</div><b id="leadSigned">50</b></div>
+              <div class="metric"><div class="muted">90 day signed total</div><b id="leadQuarter">150</b></div>
+            </div>
+            <canvas id="leadChart" aria-label="Lead to signed chart" role="img"></canvas>
+            <footer class="small">Lead and conversion targets reflect the new proposal. Use your CRM numbers for accuracy.</footer>
+          </div>
+        </div>
+      </section>
+
+      <section id="budget" class="card" hidden>
+        <h2>Budget</h2>
+        <div class="two">
+          <div>
+            <div class="field">
+              <label>Total budget</label>
+              <input id="budget" type="range" min="75000" max="125000" value="100000" step="1000" oninput="renderBudget()">
+            </div>
+            <div class="muted">Selected: <b id="budgetValue">$100,000</b> across 12 weeks</div>
+            <ul class="list" id="allocList"></ul>
+            <div class="callout">
+              <b>Paid media mix</b>
+              <ul class="list">
+                <li>Google Ads 40 percent</li>
+                <li>Meta 30 percent</li>
+                <li>YouTube or CTV 15 percent</li>
+                <li>OOH 10 percent</li>
+                <li>Radio 5 percent</li>
+              </ul>
+            </div>
+          </div>
+          <div>
+            <canvas id="budgetChart" aria-label="Budget allocation chart" role="img"></canvas>
+          </div>
+        </div>
+        <footer>Budget ranges, categories, and channel mix match the new 3 page proposal. The original deck had a higher range; this executive view uses the updated numbers.</footer>
+      </section>
+
+      <section id="timeline" class="card" hidden>
+        <h2>Timeline</h2>
+        <ul class="list">
+          <li><b>Week 1 AI setup and asset collection</b> Gather B roll, train on voice, compliance review. Estimated spend 10k to 15k.</li>
+          <li><b>Weeks 2 to 3 AI content generation</b> Generate 50 plus video variations, AI testimonial voice, build microsite with AI intake. Estimated spend 15k to 20k.</li>
+          <li><b>Week 4 Soft launch</b> Deploy top 10 performers and start real time optimization. Estimated spend 10k to 15k.</li>
+          <li><b>Weeks 5 to 12 Scale and optimize</b> Full deployment, weekly content refresh, continuous refinement. Estimated spend 40k to 75k.</li>
+        </ul>
+        <footer>Rollout and phase budgets reflect page 2 of the new proposal. Compliance guardrails and the Four P's framework remain as in the full deck.</footer>
+      </section>
+
+      <div class="nav-rail">
+        <div class="group">
+          <button class="btn secondary" id="prevBtn">Prev</button>
+        </div>
+        <div class="group">
+          <button class="btn" id="nextBtn">Next</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- More dialog -->
+  <dialog id="more">
+    <h3>More</h3>
+    <p class="muted">Reference highlights from the proposals.</p>
+    <details open><summary><b>AI generated content engine</b></summary>
+      <ul class="list">
+        <li>Unlimited video variations from existing B roll</li>
+        <li>AI voice synthesis for testimonial style content</li>
+        <li>Dynamic personalization by channel and audience</li>
+        <li>Instant Spanish versions</li>
+        <li>3 day turnaround on new creative</li>
+        <li>Automated refresh every two weeks</li>
+      </ul>
+      <div class="small">All points above are from the new 3 page proposal.</div>
+    </details>
+    <details><summary><b>Compliance and guardrails</b></summary>
+      <ul class="list">
+        <li>Georgia Rules of Professional Conduct 7.1 and 7.2</li>
+        <li>Required disclaimers: Prior results do not guarantee a similar outcome. No fee unless we win. Court costs and expenses may be the client's responsibility.</li>
+        <li>Dramatization labels on reenactments with two year archive of ads and support files</li>
+      </ul>
+      <div class="small">Compliance items are from the full 13 page deck.</div>
+    </details>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="btn secondary" onclick="closeDialog('more')">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Contacts dialog -->
+  <dialog id="contacts">
+    <h3>Contacts</h3>
+    <div class="field"><label>Primary contact at Cochran</label><input id="cochranName" type="text" value="Andre Ramsay, Attorney at Law"></div>
+    <div class="field"><label>Phone</label><input id="cochranPhone" type="tel" placeholder="Confirm number"></div>
+    <div class="field"><label>Website</label><input id="cochranSite" type="text" value="cochranfirm.com/atlanta"></div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:8px 0">
+    <div class="field"><label>OptimaNova AI project lead</label><input id="onName" type="text" placeholder="Your name"></div>
+    <div class="field"><label>Email</label><input id="onEmail" type="email" value="info@optimanova.ai"></div>
+    <div class="field"><label>Phone</label><input id="onPhone" type="tel" placeholder="Your phone"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+      <button class="btn secondary" onclick="copyContacts()">Copy</button>
+      <button class="btn" onclick="saveContacts()">Save</button>
+      <button class="btn secondary" onclick="closeDialog('contacts')">Close</button>
+    </div>
+    <footer>Contact fields are editable so you can confirm before sharing outside the team.</footer>
+  </dialog>
+
+<script>
+  // Stepper logic
+  const steps = Array.from(document.querySelectorAll('.stepper .step'));
+  const sections = Array.from(document.querySelectorAll('main section.card'));
+  const ids = sections.map(s=>s.id);
+  function activate(id){
+    sections.forEach(s => s.hidden = s.id !== id);
+    steps.forEach(st => {
+      const active = st.dataset.target === id;
+      st.classList.toggle('active', active);
+      st.setAttribute('aria-selected', active ? 'true' : 'false');
+      st.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    history.replaceState({}, '', '#'+id);
+  }
+  steps.forEach(st => st.addEventListener('click', () => activate(st.dataset.target)));
+  // Prev next
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  function currentIndex(){ return ids.indexOf(sections.find(s=>!s.hidden).id); }
+  prevBtn.addEventListener('click', ()=>{ const i=currentIndex(); if(i>0) activate(ids[i-1]); });
+  nextBtn.addEventListener('click', ()=>{ const i=currentIndex(); if(i<ids.length-1) activate(ids[i+1]); });
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if(e.key === 'ArrowLeft'){ prevBtn.click(); }
+    if(e.key === 'ArrowRight'){ nextBtn.click(); }
+  });
+  // Deep link support
+  if(location.hash){
+    const id = location.hash.replace('#','');
+    if(ids.includes(id)) activate(id);
+  } else {
+    activate('overview');
+  }
+
+  // Utility
+  function fmtUSD(n){ return n.toLocaleString(undefined,{style:'currency',currency:'USD',maximumFractionDigits:0}); }
+  function drawBar(id, labels, values){
+    const c = document.getElementById(id);
+    const ctx = c.getContext('2d');
+    const w = c.width = c.offsetWidth * devicePixelRatio;
+    const h = c.height = 240 * devicePixelRatio;
+    const max = Math.max(...values.map(v=>Math.abs(v))) * 1.15 || 1;
+    ctx.clearRect(0,0,w,h);
+    const barW = w / (values.length * 2);
+    values.forEach((v,i)=>{
+      const x = (i * 2 + 1) * barW;
+      const y = h - (Math.abs(v) / max) * (h - 40);
+      ctx.fillStyle = v < 0 ? '#ef4444' : '#3abff8';
+      ctx.fillRect(x, y, barW, h - y - 20);
+      ctx.fillStyle = '#a7b6cf';
+      ctx.font = `${12 * devicePixelRatio}px system-ui`;
+      ctx.fillText(labels[i], x, h - 6);
+    });
+  }
+
+  // Truck ROI calculator
+  function calcTruckROI(){
+    const cases = Math.max(0, parseFloat(document.getElementById('truckSigned').value) || 0);
+    const fee = Math.max(0, parseFloat(document.getElementById('avgTruckFee').value) || 0);
+    const spend = Math.max(0, parseFloat(document.getElementById('spend').value) || 0);
+    const revenue = cases * fee;
+    const net = revenue - spend;
+    const multiple = spend > 0 ? (revenue / spend).toFixed(1) + 'x' : 'n/a';
+    document.getElementById('truckRevenue').textContent = fmtUSD(revenue);
+    document.getElementById('truckNet').textContent = fmtUSD(net);
+    document.getElementById('truckROI').textContent = multiple;
+    document.getElementById('truckBreakEven').textContent = spend > 0 && fee > 0 ? Math.ceil(spend / fee) + ' cases' : 'n/a';
+    drawBar('truckChart', ['Revenue','Spend','Net'], [revenue, spend, net]);
+  }
+  function loadTruckScenario(type){
+    if(type === 'conservative'){
+      document.getElementById('truckSigned').value = 10;
+      document.getElementById('avgTruckFee').value = 75000;
+      document.getElementById('spend').value = 100000;
+    }else if(type === 'target'){
+      document.getElementById('truckSigned').value = 15;
+      document.getElementById('avgTruckFee').value = 100000;
+      document.getElementById('spend').value = 100000;
+    }else if(type === 'optimistic'){
+      document.getElementById('truckSigned').value = 20;
+      document.getElementById('avgTruckFee').value = 125000;
+      document.getElementById('spend').value = 100000;
+    }
+    calcTruckROI();
+  }
+
+  // Lead target check
+  function calcLeadCheck(){
+    const leads = Math.max(0, parseFloat(document.getElementById('leads').value) || 0);
+    const c2s = Math.max(0, parseFloat(document.getElementById('consultToSigned').value) || 0) / 100;
+    const signed = Math.round(leads * c2s);
+    document.getElementById('leadSigned').textContent = signed.toLocaleString();
+    document.getElementById('leadQuarter').textContent = (signed * 3).toLocaleString();
+    drawBar('leadChart', ['Leads','Signed'], [leads, signed]);
+  }
+
+  // Budget model using new categories
+  const alloc = [
+    {label:'AI Content Generation', pct:[0.15,0.20]},
+    {label:'Paid Media', pct:[0.40,0.70]}, // wide range, will use midpoint based on slider
+    {label:'Technology and Tools', pct:[0.10,0.15]},
+    {label:'Community Initiatives', pct:[0.05,0.10]},
+    {label:'OptimaNova Services', pct:[0.05,0.10]}
+  ];
+  function renderBudget(){
+    const total = parseFloat(document.getElementById('budget').value);
+    document.getElementById('budgetValue').textContent = fmtUSD(total);
+    const list = document.getElementById('allocList');
+    list.innerHTML = '';
+    const vals = [];
+    alloc.forEach(a=>{
+      const mid = (a.pct[0] + a.pct[1]) / 2;
+      const amt = total * mid;
+      vals.push(amt);
+      const li = document.createElement('li');
+      li.textContent = `${a.label}: ${fmtUSD(amt)}`;
+      list.appendChild(li);
+    });
+    drawBar('budgetChart', alloc.map(a=>a.label.split(' ')[0]), vals);
+  }
+
+  // Dialog
+  function openDialog(id){ document.getElementById(id).showModal(); }
+  function closeDialog(id){ document.getElementById(id).close(); }
+
+  // Contacts persistence
+  function saveContacts(){
+    const data = {
+      cochranName: document.getElementById('cochranName').value,
+      cochranPhone: document.getElementById('cochranPhone').value,
+      cochranSite: document.getElementById('cochranSite').value,
+      onName: document.getElementById('onName').value,
+      onEmail: document.getElementById('onEmail').value,
+      onPhone: document.getElementById('onPhone').value
+    };
+    localStorage.setItem('contacts', JSON.stringify(data));
+    alert('Contacts saved to this browser.');
+  }
+  function copyContacts(){
+    const data = JSON.parse(localStorage.getItem('contacts') || '{}');
+    const text = `Cochran: ${data.cochranName || ''} | ${data.cochranPhone || ''} | ${data.cochranSite || ''}\nOptimaNova AI: ${data.onName || ''} | ${data.onEmail || ''} | ${data.onPhone || ''}`;
+    navigator.clipboard.writeText(text).then(()=>alert('Contacts copied.'));
+  }
+
+  (function init(){
+    renderBudget();
+    loadTruckScenario('target');
+    calcLeadCheck();
+    const saved = JSON.parse(localStorage.getItem('contacts') || '{}');
+    for(const k in saved){ const el = document.getElementById(k); if(el) el.value = saved[k]; }
+  })();
+</script>
+</body>
+</html>
